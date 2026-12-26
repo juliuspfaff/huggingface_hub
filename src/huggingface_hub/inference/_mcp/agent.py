@@ -74,7 +74,7 @@ class Agent(MCPClient):
         num_turns: int = 0
         next_turn_should_call_tools = True
 
-        while True:
+        while num_turns < MAX_NUM_TURNS:
             if abort_event and abort_event.is_set():
                 return
 
@@ -89,9 +89,6 @@ class Agent(MCPClient):
             last = self.messages[-1]
 
             if last.get("role") == "tool" and last.get("name") in {t.function.name for t in EXIT_LOOP_TOOLS}:
-                return
-
-            if last.get("role") != "tool" and num_turns > MAX_NUM_TURNS:
                 return
 
             if last.get("role") != "tool" and next_turn_should_call_tools:
